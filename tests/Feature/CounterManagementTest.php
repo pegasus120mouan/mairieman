@@ -36,23 +36,22 @@ class CounterManagementTest extends TestCase
             'service_id' => $service->id,
             'user_id' => $agent->id,
             'name' => 'Guichet secrétariat 1',
-            'code' => 'sg-g1',
             'is_active' => '1',
             'is_open' => '1',
             'sort_order' => 1,
         ])->assertRedirect(route('guichets.index'))
             ->assertSessionHas('success', 'Guichet créé avec succès.');
 
-        $counter = Counter::query()->where('code', 'SG-G1')->first();
+        $counter = Counter::query()->where('name', 'Guichet secrétariat 1')->first();
 
         $this->assertNotNull($counter);
+        $this->assertSame('CAISSE 01', $counter->code);
         $this->assertSame($agent->id, $counter->user_id);
 
         $this->actingAs($admin)->put(route('guichets.update', $counter), [
             'service_id' => $service->id,
             'user_id' => '',
             'name' => 'Guichet accueil',
-            'code' => 'SG-G1',
             'is_active' => '1',
             'is_open' => '0',
             'sort_order' => 2,
@@ -61,8 +60,32 @@ class CounterManagementTest extends TestCase
         $this->assertDatabaseHas('counters', [
             'id' => $counter->id,
             'name' => 'Guichet accueil',
+            'code' => 'CAISSE 01',
             'user_id' => null,
             'is_open' => 0,
+        ]);
+    }
+
+    public function test_counter_code_is_generated_automatically(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $service = Service::factory()->create();
+        Counter::factory()->create([
+            'service_id' => $service->id,
+            'code' => 'CAISSE 01',
+        ]);
+
+        $this->actingAs($admin)->post(route('guichets.store'), [
+            'service_id' => $service->id,
+            'name' => 'Caisse 2',
+            'is_active' => '1',
+            'is_open' => '0',
+            'sort_order' => 2,
+        ])->assertRedirect(route('guichets.index'));
+
+        $this->assertDatabaseHas('counters', [
+            'name' => 'Caisse 2',
+            'code' => 'CAISSE 02',
         ]);
     }
 
@@ -94,7 +117,6 @@ class CounterManagementTest extends TestCase
                 'service_id' => $service->id,
                 'user_id' => $admin->id,
                 'name' => 'Guichet test',
-                'code' => 'GT1',
                 'is_active' => '1',
                 'is_open' => '0',
                 'sort_order' => 1,

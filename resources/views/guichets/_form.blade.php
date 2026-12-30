@@ -73,9 +73,9 @@
     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
   </div>
   <div class="col-md-4 mb-3">
-    <label class="form-label" for="code">Code</label>
-    <input type="text" id="code" name="code" class="form-control @error('code') is-invalid @enderror" value="{{ old('code', $counter?->code) }}" maxlength="20" required />
-    @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    <label class="form-label" for="code_{{ $counter?->id ?? 'new' }}">Code</label>
+    <input type="text" id="code_{{ $counter?->id ?? 'new' }}" class="form-control" value="{{ $counter?->code ?? ($nextCounterCode ?? '') }}" readonly />
+    <div class="form-text">Généré automatiquement.</div>
   </div>
 </div>
 

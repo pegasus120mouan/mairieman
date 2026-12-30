@@ -26,14 +26,13 @@ class CounterPrestationQueueTest extends TestCase
         $this->actingAs($admin)->post(route('guichets.store'), [
             'service_id' => $service->id,
             'name' => 'Guichet 5',
-            'code' => 'G5',
             'is_active' => '1',
             'is_open' => '1',
             'sort_order' => 5,
             'prestation_ids' => [$prestation->id],
         ])->assertRedirect(route('guichets.index'));
 
-        $counter = Counter::query()->where('code', 'G5')->first();
+        $counter = Counter::query()->where('name', 'Guichet 5')->first();
 
         $this->assertNotNull($counter);
         $this->assertTrue($counter->prestations()->whereKey($prestation->id)->exists());

@@ -6,6 +6,7 @@ use App\Models\Counter;
 use App\Models\Prestation;
 use App\Models\Service;
 use App\Models\User;
+use App\Support\CounterCodeGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -43,6 +44,7 @@ class CounterController extends Controller
             'agents' => $this->availableUsers(),
             'assignableAgents' => $this->assignableUsers(),
             'prestations' => Prestation::query()->with('service')->ordered()->get(),
+            'nextCounterCode' => app(CounterCodeGenerator::class)->next(),
         ]);
     }
 
@@ -56,6 +58,7 @@ class CounterController extends Controller
         $this->normalizeOptionalFields($request);
 
         $validated = $request->validate($this->rules(), $this->messages());
+        $validated['code'] = app(CounterCodeGenerator::class)->next();
         $counter = Counter::query()->create($this->counterAttributes($validated));
         $counter->prestations()->sync($validated['prestation_ids'] ?? []);
 
@@ -77,6 +80,7 @@ class CounterController extends Controller
         $this->normalizeOptionalFields($request);
 
         $validated = $request->validate($this->rules($guichet), $this->messages());
+        $validated['code'] = $guichet->code;
         $guichet->update($this->counterAttributes($validated));
         $guichet->prestations()->sync($validated['prestation_ids'] ?? []);
 
@@ -131,6 +135,7 @@ class CounterController extends Controller
             'services' => Service::query()->ordered()->get(),
             'prestations' => Prestation::query()->with('service')->ordered()->get(),
             'agents' => $this->availableUsers($counter),
+            'nextCounterCode' => app(CounterCodeGenerator::class)->next(),
         ];
     }
 
@@ -175,7 +180,6 @@ class CounterController extends Controller
         $request->merge([
             'is_active' => $request->boolean('is_active'),
             'is_open' => $request->boolean('is_open'),
-            'code' => strtoupper(trim((string) $request->input('code'))),
         ]);
     }
 
@@ -193,12 +197,6 @@ class CounterController extends Controller
                 Rule::unique('counters', 'user_id')->ignore($counter?->id),
             ],
             'name' => ['required', 'string', 'max:150'],
-            'code' => [
-                'required',
-                'string',
-                'max:20',
-                Rule::unique('counters', 'code')->ignore($counter?->id),
-            ],
             'is_active' => ['required', 'boolean'],
             'is_open' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
