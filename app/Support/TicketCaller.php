@@ -236,7 +236,7 @@ class TicketCaller
             return 'Ce ticket est attribué à un autre guichet.';
         }
 
-        return 'Ce ticket n\'appartient pas aux prestations de ce guichet.';
+        return 'Ce ticket n\'est pas attribué à ce guichet.';
     }
 
     private function assertCanCall(Counter $counter): void

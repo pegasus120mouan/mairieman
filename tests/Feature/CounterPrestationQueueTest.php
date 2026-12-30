@@ -66,6 +66,7 @@ class CounterPrestationQueueTest extends TestCase
         $mine = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $extraits->id,
+            'counter_id' => $counter->id,
             'number' => 'SEC-002',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);
@@ -114,6 +115,6 @@ class CounterPrestationQueueTest extends TestCase
         $this->actingAs($agent)
             ->post(route('caisse.call-ticket', [$counter, $ticket]))
             ->assertRedirect(route('caisse.show', $counter))
-            ->assertSessionHas('error', 'Ce ticket n\'appartient pas aux prestations de ce guichet.');
+            ->assertSessionHas('error', 'Ce ticket n\'est pas attribué à ce guichet.');
     }
 }

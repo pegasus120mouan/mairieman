@@ -26,12 +26,14 @@ class DeskActionsTest extends TestCase
         Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-001',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);
         $target = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-002',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);

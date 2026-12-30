@@ -40,6 +40,7 @@ class CaisseCallTest extends TestCase
         Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-010',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);
@@ -77,6 +78,7 @@ class CaisseCallTest extends TestCase
         $ticket = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-011',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);
@@ -138,6 +140,7 @@ class CaisseCallTest extends TestCase
         $normal = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-001',
             'priority' => false,
             'status' => Ticket::STATUS_EN_ATTENTE,
@@ -145,6 +148,7 @@ class CaisseCallTest extends TestCase
         $priority = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-002',
             'priority' => true,
             'status' => Ticket::STATUS_EN_ATTENTE,
@@ -218,6 +222,7 @@ class CaisseCallTest extends TestCase
         $next = Ticket::factory()->create([
             'service_id' => $service->id,
             'prestation_id' => $prestation->id,
+            'counter_id' => $counter->id,
             'number' => 'SG-002',
             'status' => Ticket::STATUS_EN_ATTENTE,
         ]);

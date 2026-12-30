@@ -101,6 +101,30 @@ class CounterAssignmentTest extends TestCase
         ]);
     }
 
+    public function test_counter_does_not_see_unassigned_tickets(): void
+    {
+        $agent = User::factory()->create(['role' => User::ROLE_AGENT]);
+        [$service, $prestation] = $this->makeServiceWithPrestation();
+        $counter = Counter::factory()->create([
+            'service_id' => $service->id,
+            'user_id' => $agent->id,
+            'is_open' => true,
+        ]);
+
+        Ticket::factory()->create([
+            'service_id' => $service->id,
+            'prestation_id' => $prestation->id,
+            'counter_id' => null,
+            'number' => 'SEC-099',
+            'status' => Ticket::STATUS_EN_ATTENTE,
+        ]);
+
+        $this->actingAs($agent)
+            ->get(route('caisse.show', $counter))
+            ->assertOk()
+            ->assertDontSee('SEC-099');
+    }
+
     public function test_ticket_creation_fails_when_the_service_has_no_counter(): void
     {
         $service = Service::factory()->create(['prefix' => 'SEC']);

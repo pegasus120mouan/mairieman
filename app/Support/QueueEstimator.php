@@ -25,12 +25,7 @@ class QueueEstimator
             ->today()
             ->where(function ($query) use ($ticket) {
                 if ($ticket->counter_id) {
-                    $query->where('counter_id', $ticket->counter_id)
-                        ->orWhere(function ($unassigned) use ($ticket) {
-                            $unassigned->whereNull('counter_id')
-                                ->where('service_id', $ticket->service_id)
-                                ->where('prestation_id', $ticket->prestation_id);
-                        });
+                    $query->where('counter_id', $ticket->counter_id);
 
                     return;
                 }

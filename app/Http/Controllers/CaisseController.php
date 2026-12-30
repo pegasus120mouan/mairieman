@@ -66,14 +66,9 @@ class CaisseController extends Controller
             ->orderBy('id')
             ->get();
 
-        $todayTickets = Ticket::query()
+        $todayTickets = $counter->constrainTickets(Ticket::query())
             ->with('prestation')
-            ->where('service_id', $counter->service_id)
             ->today()
-            ->where(function ($query) use ($counter) {
-                $counter->constrainTickets($query);
-                $query->orWhere('counter_id', $counter->id);
-            })
             ->orderByDesc('priority')
             ->orderBy('created_at')
             ->orderBy('id')

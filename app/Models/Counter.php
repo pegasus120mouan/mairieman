@@ -88,11 +88,8 @@ class Counter extends Model
 
     public function handlesTicket(Ticket $ticket): bool
     {
-        if (! $this->handlesPrestation($ticket)) {
-            return false;
-        }
-
-        return $ticket->counter_id === null || (int) $ticket->counter_id === (int) $this->id;
+        return (int) $ticket->service_id === (int) $this->service_id
+            && (int) $ticket->counter_id === (int) $this->id;
     }
 
     /**
@@ -101,21 +98,7 @@ class Counter extends Model
      */
     public function constrainTickets($query)
     {
-        $query->where(function ($builder) {
-            $builder->where('counter_id', $this->id)
-                ->orWhere(function ($unassigned) {
-                    $unassigned->whereNull('counter_id')
-                        ->where('service_id', $this->service_id);
-
-                    $ids = $this->callablePrestationIds();
-
-                    if ($ids !== null) {
-                        $unassigned->whereIn('prestation_id', $ids);
-                    }
-                });
-        });
-
-        return $query;
+        return $query->where('counter_id', $this->id);
     }
 
     public function currentTicket(): ?Ticket
