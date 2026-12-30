@@ -10,7 +10,10 @@ use Illuminate\Support\Str;
 
 class TicketIssuer
 {
-    public function __construct(private TicketNumberGenerator $generator) {}
+    public function __construct(
+        private TicketNumberGenerator $generator,
+        private CounterAssigner $assigner,
+    ) {}
 
     public function issue(Service $service, Prestation $prestation, bool $priority = false, ?int $counterId = null): Ticket
     {
@@ -23,10 +26,12 @@ class TicketIssuer
         }
 
         return DB::transaction(function () use ($service, $prestation, $priority, $counterId) {
+            $counter = $this->assigner->assign($service, $prestation, $counterId);
+
             $ticket = Ticket::query()->create([
                 'service_id' => $service->id,
                 'prestation_id' => $prestation->id,
-                'counter_id' => $counterId,
+                'counter_id' => $counter->id,
                 'number' => $this->generator->next($service),
                 'status' => Ticket::STATUS_EN_ATTENTE,
                 'priority' => $priority,

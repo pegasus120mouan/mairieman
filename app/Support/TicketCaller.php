@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class TicketCaller
 {
+    public function __construct(private CounterAssigner $assigner) {}
+
     public function callNext(Counter $counter, User $user): Ticket
     {
         return DB::transaction(function () use ($counter, $user) {
@@ -50,7 +52,7 @@ class TicketCaller
             }
 
             if (! $counter->handlesTicket($ticket)) {
-                throw new QueueException('Ce ticket n\'appartient pas aux prestations de ce guichet.');
+                throw new QueueException($this->ticketMismatchMessage($ticket));
             }
 
             if ($ticket->status !== Ticket::STATUS_EN_ATTENTE) {
@@ -119,20 +121,24 @@ class TicketCaller
 
     public function requeue(Counter $counter): Ticket
     {
-        $ticket = $this->requireCurrentTicket($counter, [Ticket::STATUS_APPELE, Ticket::STATUS_EN_COURS]);
+        return DB::transaction(function () use ($counter) {
+            $ticket = $this->requireCurrentTicket($counter, [Ticket::STATUS_APPELE, Ticket::STATUS_EN_COURS]);
+            $ticket->loadMissing(['service', 'prestation']);
+            $assigned = $this->assigner->assign($ticket->service, $ticket->prestation, null, $ticket->id);
 
-        $ticket->update([
-            'status' => Ticket::STATUS_EN_ATTENTE,
-            'counter_id' => null,
-            'called_at' => null,
-            'started_at' => null,
-            'finished_at' => null,
-            'called_by_user_id' => null,
-        ]);
+            $ticket->update([
+                'status' => Ticket::STATUS_EN_ATTENTE,
+                'counter_id' => $assigned->id,
+                'called_at' => null,
+                'started_at' => null,
+                'finished_at' => null,
+                'called_by_user_id' => null,
+            ]);
 
-        TicketAuditor::record($ticket, 'requeued');
+            TicketAuditor::record($ticket, 'requeued', ['counter_id' => $assigned->id]);
 
-        return $ticket->fresh(['service', 'prestation']);
+            return $ticket->fresh(['service', 'prestation', 'counter']);
+        });
     }
 
     public function cancelCurrent(Counter $counter): Ticket
@@ -145,7 +151,7 @@ class TicketCaller
     public function cancelWaiting(Counter $counter, Ticket $ticket): Ticket
     {
         if (! $counter->handlesTicket($ticket)) {
-            throw new QueueException('Ce ticket n\'appartient pas aux prestations de ce guichet.');
+            throw new QueueException($this->ticketMismatchMessage($ticket));
         }
 
         if ($ticket->status !== Ticket::STATUS_EN_ATTENTE) {
@@ -179,7 +185,7 @@ class TicketCaller
 
             $ticket = $this->requireCurrentTicket($from, [Ticket::STATUS_APPELE, Ticket::STATUS_EN_COURS]);
 
-            if (! $to->handlesTicket($ticket)) {
+            if (! $to->handlesPrestation($ticket)) {
                 throw new QueueException('Le guichet de destination ne traite pas cette prestation.');
             }
 
@@ -222,6 +228,15 @@ class TicketCaller
         TicketAuditor::record($ticket, 'cancelled');
 
         return $ticket->fresh(['service', 'prestation']);
+    }
+
+    private function ticketMismatchMessage(Ticket $ticket): string
+    {
+        if ($ticket->counter_id !== null) {
+            return 'Ce ticket est attribué à un autre guichet.';
+        }
+
+        return 'Ce ticket n\'appartient pas aux prestations de ce guichet.';
     }
 
     private function assertCanCall(Counter $counter): void

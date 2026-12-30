@@ -59,7 +59,7 @@
   <div class="col-md-6 mb-3">
     <label class="form-label" for="counter_id">Guichet affecté</label>
     <select id="counter_id" name="counter_id" class="form-select @error('counter_id') is-invalid @enderror">
-      <option value="">Non affecté</option>
+      <option value="">Attribution automatique</option>
       @foreach(($counters ?? []) as $counter)
         <option value="{{ $counter->id }}" @selected((int) old('counter_id', $ticket?->counter_id) === (int) $counter->id)>
           {{ $counter->name }} ({{ $counter->code }})

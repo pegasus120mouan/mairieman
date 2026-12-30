@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Counter;
 use App\Models\Prestation;
 use App\Models\Service;
 use App\Models\Ticket;
@@ -193,6 +194,10 @@ class TicketManagementTest extends TestCase
         $prestation = Prestation::factory()->create([
             'service_id' => $service->id,
             'name' => $code === 'SG' ? 'Dépôt de courrier' : 'Attestation de travail',
+        ]);
+        Counter::factory()->create([
+            'service_id' => $service->id,
+            'is_open' => true,
         ]);
 
         return [$service, $prestation];

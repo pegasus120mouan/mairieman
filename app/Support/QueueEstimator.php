@@ -21,10 +21,23 @@ class QueueEstimator
 
         $ahead = Ticket::query()
             ->with('prestation')
-            ->where('service_id', $ticket->service_id)
-            ->where('prestation_id', $ticket->prestation_id)
             ->where('status', Ticket::STATUS_EN_ATTENTE)
             ->today()
+            ->where(function ($query) use ($ticket) {
+                if ($ticket->counter_id) {
+                    $query->where('counter_id', $ticket->counter_id)
+                        ->orWhere(function ($unassigned) use ($ticket) {
+                            $unassigned->whereNull('counter_id')
+                                ->where('service_id', $ticket->service_id)
+                                ->where('prestation_id', $ticket->prestation_id);
+                        });
+
+                    return;
+                }
+
+                $query->where('service_id', $ticket->service_id)
+                    ->where('prestation_id', $ticket->prestation_id);
+            })
             ->where(function ($query) use ($ticket) {
                 $query->where('priority', '>', $ticket->priority)
                     ->orWhere(function ($samePriority) use ($ticket) {

@@ -17,6 +17,9 @@
     <h1>{{ $ticket->number }}</h1>
     <div>{{ $ticket->service?->name }}</div>
     <div class="muted">{{ $ticket->prestation?->name }}</div>
+    @if($ticket->counter)
+      <div>{{ $ticket->counter->name }}</div>
+    @endif
     <p class="muted">{{ $ticket->created_at?->format('d/m/Y H:i') }}</p>
     @if($ticket->priority)
       <p><strong>Prioritaire</strong></p>

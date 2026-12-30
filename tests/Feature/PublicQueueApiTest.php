@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Counter;
 use App\Models\Prestation;
 use App\Models\Service;
 use App\Models\Ticket;
@@ -31,7 +32,7 @@ class PublicQueueApiTest extends TestCase
 
     public function test_mobile_app_can_create_and_track_a_ticket(): void
     {
-        [$service, $prestation] = $this->makeServiceWithPrestation();
+        [$service, $prestation, $counter] = $this->makeServiceWithPrestation();
 
         $create = $this->postJson('/api/tickets', [
             'service_id' => $service->id,
@@ -42,13 +43,16 @@ class PublicQueueApiTest extends TestCase
         $create->assertCreated()
             ->assertJsonPath('data.number', 'SG-001')
             ->assertJsonPath('data.status', Ticket::STATUS_EN_ATTENTE)
-            ->assertJsonPath('data.position', 1);
+            ->assertJsonPath('data.position', 1)
+            ->assertJsonPath('data.counter.id', $counter->id)
+            ->assertJsonPath('data.counter.name', 'Guichet 1');
 
         $token = $create->json('data.public_token');
 
         $this->assertDatabaseHas('tickets', [
             'number' => 'SG-001',
             'public_token' => $token,
+            'counter_id' => $counter->id,
         ]);
         $this->assertDatabaseHas('ticket_events', [
             'action' => 'created',
@@ -72,7 +76,7 @@ class PublicQueueApiTest extends TestCase
     }
 
     /**
-     * @return array{0: Service, 1: Prestation}
+     * @return array{0: Service, 1: Prestation, 2: Counter}
      */
     private function makeServiceWithPrestation(): array
     {
@@ -85,7 +89,12 @@ class PublicQueueApiTest extends TestCase
             'service_id' => $service->id,
             'name' => 'Dépôt de courrier',
         ]);
+        $counter = Counter::factory()->create([
+            'service_id' => $service->id,
+            'name' => 'Guichet 1',
+            'is_open' => true,
+        ]);
 
-        return [$service, $prestation];
+        return [$service, $prestation, $counter];
     }
 }

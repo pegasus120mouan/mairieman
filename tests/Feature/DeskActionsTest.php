@@ -80,8 +80,8 @@ class DeskActionsTest extends TestCase
         $this->assertDatabaseHas('tickets', [
             'id' => $ticket->id,
             'status' => Ticket::STATUS_EN_ATTENTE,
-            'counter_id' => null,
         ]);
+        $this->assertNotNull($ticket->fresh()->counter_id);
 
         $ticket->refresh()->update([
             'status' => Ticket::STATUS_APPELE,

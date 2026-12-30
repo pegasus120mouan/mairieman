@@ -75,7 +75,7 @@ class Counter extends Model
         return array_map('intval', $ids);
     }
 
-    public function handlesTicket(Ticket $ticket): bool
+    public function handlesPrestation(Ticket $ticket): bool
     {
         if ((int) $ticket->service_id !== (int) $this->service_id) {
             return false;
@@ -86,19 +86,34 @@ class Counter extends Model
         return $ids === null || in_array((int) $ticket->prestation_id, $ids, true);
     }
 
+    public function handlesTicket(Ticket $ticket): bool
+    {
+        if (! $this->handlesPrestation($ticket)) {
+            return false;
+        }
+
+        return $ticket->counter_id === null || (int) $ticket->counter_id === (int) $this->id;
+    }
+
     /**
      * @param  \Illuminate\Database\Eloquent\Builder<Ticket>  $query
      * @return \Illuminate\Database\Eloquent\Builder<Ticket>
      */
     public function constrainTickets($query)
     {
-        $query->where('service_id', $this->service_id);
+        $query->where(function ($builder) {
+            $builder->where('counter_id', $this->id)
+                ->orWhere(function ($unassigned) {
+                    $unassigned->whereNull('counter_id')
+                        ->where('service_id', $this->service_id);
 
-        $ids = $this->callablePrestationIds();
+                    $ids = $this->callablePrestationIds();
 
-        if ($ids !== null) {
-            $query->whereIn('prestation_id', $ids);
-        }
+                    if ($ids !== null) {
+                        $unassigned->whereIn('prestation_id', $ids);
+                    }
+                });
+        });
 
         return $query;
     }
