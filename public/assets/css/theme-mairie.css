@@ -1,0 +1,122 @@
+/*
+ * Charte graphique — Commune de Man
+ * Vert du bandeau : #11770A
+ * Orange du blason : #F9580A
+ */
+
+:root,
+[data-bs-theme="light"] {
+  --man-green: #11770a;
+  --man-green-hover: #0e6208;
+  --man-green-active: #0c5407;
+  --man-green-rgb: 17, 119, 10;
+  --man-orange: #f9580a;
+  --man-orange-hover: #e04e08;
+  --man-orange-rgb: 249, 88, 10;
+
+  --bs-purple: #11770a;
+  --bs-primary: #11770a;
+  --bs-primary-rgb: 17, 119, 10;
+  --bs-primary-text-emphasis: #0a4506;
+  --bs-primary-bg-subtle: #e7f3e6;
+  --bs-primary-border-subtle: #c5e0c3;
+  --bs-link-color: #11770a;
+  --bs-link-hover-color: #0e6208;
+  --bs-link-color-rgb: 17, 119, 10;
+  --bs-link-hover-color-rgb: 14, 98, 8;
+
+  --bs-warning: #f9580a;
+  --bs-warning-rgb: 249, 88, 10;
+  --bs-warning-text-emphasis: #7a2c05;
+  --bs-warning-bg-subtle: #fde8dc;
+  --bs-warning-border-subtle: #fbc7ad;
+
+  --bs-success: #1f8f16;
+  --bs-success-rgb: 31, 143, 22;
+  --bs-success-bg-subtle: #e5f6e3;
+  --bs-success-border-subtle: #c5e8c1;
+
+  --bs-body-bg: #f4f7f3;
+  --bs-body-bg-rgb: 244, 247, 243;
+  --bs-heading-color: #1d3a1a;
+  --bs-menu-active-color: #11770a;
+  --bs-menu-active-bg: #e7f3e6;
+  --bs-focus-ring-color: rgba(17, 119, 10, 0.25);
+}
+
+.btn-primary {
+  --bs-btn-bg: #11770a;
+  --bs-btn-border-color: #11770a;
+  --bs-btn-hover-bg: #0e6208;
+  --bs-btn-hover-border-color: #0c5407;
+  --bs-btn-focus-shadow-rgb: 17, 119, 10;
+  --bs-btn-active-bg: #0e6208;
+  --bs-btn-active-border-color: #0c5407;
+  --bs-btn-disabled-bg: #11770a;
+  --bs-btn-disabled-border-color: #11770a;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #11770a;
+  --bs-btn-border-color: #11770a;
+  --bs-btn-hover-bg: #11770a;
+  --bs-btn-hover-border-color: #11770a;
+  --bs-btn-focus-shadow-rgb: 17, 119, 10;
+  --bs-btn-active-bg: #11770a;
+  --bs-btn-active-border-color: #11770a;
+  --bs-btn-disabled-color: #11770a;
+  --bs-btn-disabled-border-color: #11770a;
+}
+
+.btn-warning {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #f9580a;
+  --bs-btn-border-color: #f9580a;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #e04e08;
+  --bs-btn-hover-border-color: #c94507;
+  --bs-btn-focus-shadow-rgb: 249, 88, 10;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #e04e08;
+  --bs-btn-active-border-color: #c94507;
+}
+
+.progress,
+.progress-bar {
+  --bs-progress-bar-bg: #11770a;
+}
+
+.layout-navbar {
+  border-bottom: 3px solid #f9580a;
+}
+
+.layout-menu {
+  border-right: 1px solid #e7f3e6;
+}
+
+.menu .app-brand.demo {
+  border-bottom: 3px solid #11770a;
+}
+
+.layout-wrapper:not(.layout-horizontal) .menu-vertical .menu-inner > .menu-item.active::before {
+  background-color: #f9580a;
+}
+
+.menu .menu-sub > .menu-item > .menu-link::before {
+  display: none;
+}
+
+.menu-vertical .menu-sub .menu-link {
+  padding-inline-start: 1.5rem;
+}
+
+.menu-vertical .menu-sub .menu-icon {
+  margin-inline-end: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.authentication-wrapper {
+  background:
+    linear-gradient(180deg, rgba(17, 119, 10, 0.06), rgba(249, 88, 10, 0.05)),
+    #f4f7f3;
+}
